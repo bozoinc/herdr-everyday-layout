@@ -1,4 +1,4 @@
-import { View, div, image } from "gpui-kit";
+import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { agents, checking, keys, layout, openOverlay, props, run, spaces, theme, updates, window } from "herdr";
 import { AgentList, groupedBySpace } from "./agents.js";
@@ -145,6 +145,45 @@ export default class SheetSide extends View {
           .on_click(toggleSidebar).child("»"))));
   }
 
+  catalogList(t, narrow) {
+    const openCatalog = () => run("mod.open", { 
+      name: "awesome-herdr-catalog", 
+      kind: "popup", 
+      width: 600, 
+      height: 700,
+      props: { view: "catalog" }
+    });
+    const openOnline = () => run("shell.open", { url: "https://yigitkonur.github.io/awesome-herdr/" });
+    const openLocal = () => run("shell.open", { url: "file:///home/bozo/awesome-herdr/catalog/index.json" });
+    
+    return v_flex().size_full().min_h(0).text_size(13)
+      .when(!narrow, el => el.child(this.heading(t, "Catalog").mx(8).mt(6)))
+      .child(v_flex().id("sheet-catalog").flex_1().min_h(0).px(narrow ? 0 : 8)
+        .overflow_y_scrollbar().mode("hover")
+        .children([
+          h_flex().id("catalog-open").h(28).px(8).gap(9).items_center().rounded(7)
+            .text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
+            .on_click(openCatalog)
+            .child(svg("mods/workspace-chrome/layers.svg").size(15).flex_none())
+            .child(div().flex_1().min_w(0).truncate().text_size(12.5).child("Open Machine-Readable Catalog (592 entries)")),
+          h_flex().id("catalog-search").h(28).px(8).gap(9).items_center().rounded(7)
+            .text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
+            .on_click(openOnline)
+            .child(svg("mods/workspace-chrome/search.svg").size(15).flex_none())
+            .child(div().flex_1().min_w(0).truncate().text_size(12.5).child("Search Catalog Online")),
+          h_flex().id("catalog-local").h(28).px(8).gap(9).items_center().rounded(7)
+            .text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
+            .on_click(openLocal)
+            .child(svg("mods/workspace-chrome/file-text.svg").size(15).flex_none())
+            .child(div().flex_1().min_w(0).truncate().text_size(12.5).child("Open Local catalog/index.json")),
+          div().px(8).pt(4).text_size(11).text_color(t.dim).child("592 tools • 6 domains • MIT licensed"),
+        ])
+      )
+      .when(narrow, el => el.child(h_flex().h(28).flex_none().items_center().justify_center()
+        .child(div().id("catalog-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("Expand sidebar")
+          .on_click(toggleSidebar).child("»"))));
+  }
+
   render() {
     const t = theme();
     if (this.menu) return this.menu.render(t);
@@ -157,6 +196,7 @@ export default class SheetSide extends View {
       case "top": return this.top(t, narrow, window()?.platform === "macos", width);
       case "foot": return this.footer(t, narrow);
       case "agents": return this.agents ? this.agentList(t, narrow) : div().size_full();
+      case "catalog": return this.catalogList(t, narrow);
       default: return this.spaces ? this.spaceList(t, narrow, window()?.platform === "macos", width) : div().size_full();
     }
   }
