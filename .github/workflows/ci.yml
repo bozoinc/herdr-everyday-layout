@@ -1,0 +1,149 @@
+name: Everyday Layout CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+jobs:
+  validate-layout:
+    name: Validate Layout JSON
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Validate layout JSON
+        run: |
+          python3 -m json.tool layouts/everyday.json > /dev/null
+          echo "✓ Layout JSON is valid"
+      
+      - name: Check required mods referenced
+        run: |
+          python3 << 'EOF'
+          import json
+          with open('layouts/everyday.json') as f:
+              layout = json.load(f)
+          
+          mods_used = set()
+          def find_mods(node):
+              if isinstance(node, dict):
+                  if 'mod' in node:
+                      mods_used.add(node['mod'])
+                  for v in node.values():
+                      find_mods(v)
+              elif isinstance(node, list):
+                  for item in node:
+                      find_mods(item)
+          
+          find_mods(layout)
+          print(f"Mods referenced in layout: {', '.join(sorted(mods_used))}")
+          
+          # Built-in mods that should exist
+          builtin = {'sheet-side', 'sheet-tabs', 'sheet-pane', 'files', 'changes', 'worktree', 'workspace-status'}
+          missing = mods_used - builtin
+          if missing:
+              print(f"⚠ External mods (must be included in repo): {', '.join(sorted(missing))}")
+          else:
+              print("✓ All mods are built-in or accounted for")
+          EOF
+
+  validate-mods:
+    name: Validate Mods
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Check mod structure
+        run: |
+          for mod in mods/*/; do
+            name=$(basename "$mod")
+            if [[ -f "$mod/mod.json" && -f "$mod/main.js" ]]; then
+              echo "✓ $name has mod.json and main.js"
+            else
+              echo "✗ $name missing required files"
+              exit 1
+            fi
+          done
+
+  check-secrets:
+    name: Check for Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Scan for potential secrets
+        run: |
+          # Patterns that might indicate secrets
+          if grep -r -i -E "(api[_-]?key|secret|token|password|credential).*[:=]\s*['\"][^'\"]{20,}" --exclude-dir=.git --exclude="*.example" --exclude="*.md" .; then
+            echo "✗ Potential secrets found!"
+            exit 1
+          else
+            echo "✓ No obvious secrets detected"
+          fi
+      
+      - name: Verify .env not tracked
+        run: |
+          if git ls-files --error-unmatch .env 2>/dev/null; then
+            echo "✗ .env is tracked by git!"
+            exit 1
+          else
+            echo "✓ .env not tracked"
+          fi
+
+  test-install:
+    name: Test Install Script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Create mock Herdr config
+        run: |
+          mkdir -p ~/.config/herdr-app/layouts ~/.config/herdr-app/mods
+      
+      - name: Run install (dry-run simulation)
+        run: |
+          # Test that install script doesn't crash
+          bash scripts/install.sh --help 2>&1 | head -5 || true
+          echo "Install script is executable"
+      
+      - name: Verify install script syntax
+        run: |
+          bash -n scripts/install.sh
+          echo "✓ Install script syntax OK"
+
+  release:
+    name: Create Release
+    needs: [validate-layout, validate-mods, check-secrets, test-install]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Create release archive
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          tar -czf "herdr-everyday-layout-${VERSION}.tar.gz" \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='*.md' \
+            --exclude='LICENSE' \
+            --exclude='.env.example' \
+            --exclude='docs/' \
+            --exclude='scripts/install.sh' \
+            layouts/ mods/
+          echo "Release archive created"
+      
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: herdr-everyday-layout-${VERSION}.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

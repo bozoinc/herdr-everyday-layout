@@ -1,0 +1,54 @@
+# Everyday Layout - Git Ignore
+
+# Secrets and credentials (NEVER commit)
+*.env
+*.env.local
+*.env.*.local
+*.key
+*.pem
+*.crt
+*.cert
+secrets/
+.credentials/
+*.secret
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Build artifacts
+dist/
+build/
+*.tar.gz
+*.zip
+
+# Herdr app local config (user-specific)
+*.sock
+*.pid
+session.json
+session-snapshots/
+herdr-client.log
+herdr-server.log
+
+# Test outputs
+test-output/
+coverage/
+
+# Local awesome-herdr clone (downloaded at install time)
+awesome-herdr/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
