@@ -1,14 +1,16 @@
-# Everyday Layout for Herdr App
+# Entangle Layout for Herdr App
 
-A production-ready Herdr app layout for everyday development across any project, repo, or workspace.
+A production-ready Herdr app layout based on the **Entangle** quantum-inspired engineering platform — a conceptual fusion of agentic compute, git truth, and fleet orchestration.
 
 ## Features
 
-- **Complete sidebar**: Spaces, Agents, Catalog (awesome-herdr 592 tools), Settings
-- **Status bar**: Workspace status with machine, branch, agent count, needs-attention count
-- **Right panel**: Files, Changes, Worktree (git worktrees) - visible by default
+- **Sidebar (240px)**: Spaces · Fleet (agents/qubits) · Core (settings/daemon)
+- **Header bar**: Tab navigation + space switcher
+- **Main pane**: Terminals with pane headers (agent status, working dir, git state)
+- **Observatory panel (320px)**: Changes → Files → Worktree (stack, Changes active by default)
+- **Status bar**: Core online, branch, ↑ahead/↓behind, staged, interference, qubits, phase, UTC clock
 - **Pane gaps**: Configurable (default 8px)
-- **Space marks**: Letter-based (default)
+- **Space marks**: Color-based (default)
 - **Agent helpers**: Folded by default for cleaner view
 - **Works everywhere**: No hardcoded paths, adapts to any workspace
 
@@ -27,25 +29,24 @@ Or use the Herdr app's built-in gallery installer (when published).
 
 ```bash
 # 1. Copy layout
-cp layouts/everyday.json ~/.config/herdr-app/layouts/everyday.json
+cp layouts/entangle.json ~/.config/herdr-app/layouts/entangle.json
 
 # 2. Copy mods (companion mods included)
 cp -r mods/* ~/.config/herdr-app/mods/
 
 # 3. Restart Herdr app
 herdr-app
-# Then: Settings → Layout → everyday
+# Then: Settings → Layout → entangle
 ```
 
 ## Requirements
 
-- Herdr app v0.9.5+
+- Herdr app v0.1.20+
 - Built-in mods: `sheet-side`, `sheet-tabs`, `sheet-pane`, `files`, `changes`, `worktree`, `workspace-status`
-- Optional: `awesome-herdr-catalog` mod for catalog section (included in `mods/`)
 
 ## Configuration
 
-The layout uses Herdr's built-in options. Customize via Settings (gear icon in sidebar footer):
+The layout uses Herdr's built-in options. Customize via Settings (gear icon in Core rail):
 - Pane gaps: Off / 4 / 8 / 12
 - Sidebar button: Fold to rail / Hide
 - Space marks: Color / Letter
@@ -55,7 +56,7 @@ The layout uses Herdr's built-in options. Customize via Settings (gear icon in s
 
 | Mod | Purpose |
 |-----|---------|
-| `sheet-side` (extended) | Sidebar with Spaces, Agents, **Catalog**, Settings |
+| `sheet-side` (extended) | Sidebar with Spaces, Fleet (agents), Core (settings) |
 | `sheet-tabs` | Tab bar with space/tab management |
 | `sheet-pane` | Pane header with agent status |
 | `files` | File explorer (bare mode) |
@@ -63,23 +64,23 @@ The layout uses Herdr's built-in options. Customize via Settings (gear icon in s
 | `worktree` | Git worktree panel (bare mode) |
 | `workspace-status` | Bottom status bar |
 
-## Catalog Section
+## Sidebar Sections
 
-The **Catalog** sidebar section (between Agents and Settings) provides:
-- Open Machine-Readable Catalog (592 entries) → popup with searchable list
-- Search Catalog Online → https://yigitkonur.github.io/awesome-herdr/
-- Open Local catalog/index.json → local JSON file
+The sidebar has three rails (top to bottom):
+1. **Spaces** — Project/repo spaces with branch, sync status, coherence
+2. **Fleet** — Agents (qubits) with callsign, status, task, progress
+3. **Core** — Daemon status, machine, walkthrough/architecture links
 
-Requires the `awesome-herdr` repo cloned to `~/awesome-herdr` (handled by installer).
+## Observatory Panel
 
-## OpenClaw Bridge (Optional)
+Right panel (320px, resizable) with stack tabs:
+- **Changes** (default) — Git changes with stage/unstage/resolve/discard
+- **Files** — File explorer
+- **Worktree** — Git worktree management
 
-For AI agent orchestration via MCP:
-- Bridge server: `http://127.0.0.1:8765/mcp`
-- Tools: `call_openclaw`, `delegate_to_servant`
-- Credentials: Environment variables only (never in layout)
+## Status Bar
 
-See `docs/opencaw-bridge.md` for setup.
+Shows: core daemon status, current branch, ahead/behind, staged count, interference (conflicts), active qubits, phase state, UTC clock
 
 ## Security
 

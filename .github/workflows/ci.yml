@@ -1,10 +1,10 @@
-name: Everyday Layout CI
+name: Entangle Layout CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
   release:
     types: [published]
   workflow_dispatch:
@@ -23,14 +23,14 @@ jobs:
       
       - name: Validate layout JSON
         run: |
-          python3 -m json.tool layouts/everyday.json > /dev/null
+          python3 -m json.tool layouts/entangle.json > /dev/null
           echo "✓ Layout JSON is valid"
       
       - name: Check required mods referenced
         run: |
           python3 << 'EOF'
           import json
-          with open('layouts/everyday.json') as f:
+          with open('layouts/entangle.json') as f:
               layout = json.load(f)
           
           mods_used = set()

@@ -1,17 +1,18 @@
-# Herdr Everyday Layout
+# Entangle Layout for Herdr App
 
-A production-ready Herdr app layout for everyday development across any project, repo, or workspace.
+A production-ready Herdr app layout based on the **Entangle** quantum-inspired engineering platform — a conceptual fusion of agentic compute, git truth, and fleet orchestration.
 
 ![Preview](preview.png)
 
 ## Features
 
-- **Complete Sidebar**: Spaces, Agents, Catalog (awesome-herdr 592 tools), Settings
-- **Status Bar**: Machine, branch, agent count, needs-attention count
-- **Right Panel**: Files, Changes, Worktree (git worktrees) - visible by default
-- **Configurable**: Pane gaps, sidebar behavior, space marks, agent helpers
-- **Works Everywhere**: No hardcoded paths, adapts to any workspace
-- **Secure**: No secrets in repo, all credentials via environment variables
+- **Sidebar (240px)**: Spaces · Fleet (agents/qubits) · Core (settings/daemon)
+- **Header bar**: Tab navigation (spaces, tabs) + space switcher
+- **Main pane**: Terminals with pane headers (agent status, working dir)
+- **Observatory panel (320px)**: Changes → Files → Worktree (stack, Changes active by default)
+- **Status bar**: Core online, branch, ↑ahead/↓behind, staged, interference, qubits, phase, UTC clock
+- **Configurable**: Pane gaps (8), sidebar (rail), space marks (color), helpers (folded)
+- **Works everywhere**: No hardcoded paths, adapts to any workspace
 
 ## Quick Start
 
@@ -23,89 +24,76 @@ cd herdr-everyday-layout
 # 2. Install
 ./scripts/install.sh
 
-# 3. Restart Herdr app and select "everyday" layout
+# 3. Restart Herdr app and select "entangle" layout
 pkill -f herdr-app && herdr-app &
-# Settings (gear icon) → Layout → everyday
+# Settings (gear icon) → Layout → entangle
 ```
 
 ## Requirements
 
-- Herdr app v0.9.5+
+- Herdr app v0.1.20+
 - Built-in mods: `sheet-side`, `sheet-tabs`, `sheet-pane`, `files`, `changes`, `worktree`, `workspace-status`
-- Optional: `awesome-herdr` catalog (auto-cloned by installer)
 
 ## Layout Structure
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│ Sidebar (280px)                    │ Main Work Area         │
-├────────────────────────────────────┤                        │
-│ Top (Herdr logo, search)           │ Tabs (spaces, tabs)   │
-├────────────────────────────────────┤                        │
-│ Spaces          │                  │ Sheet (terminals)      │
-├─────────────────┤                  ├────────────────────────┤
-│ Agents          │                  │ Panel (380px)          │
-├─────────────────┤                  ├────────────────────────┤
-│ Catalog 📚      │                  │ Files / Changes /      │
-├─────────────────┤                  │ Worktree               │
-│ Settings ⚙️    │                  │                        │
-└─────────────────┴──────────────────┴────────────────────────┘
-                              Status Bar (machine, branch, agents)
+┌─────────────────────────────────────────────────────────────────────┐
+│ Header Bar (tabs, space switcher, ⌘K palette trigger)              │
+├──────────────────┬────────────────────────────────────┬────────────┤
+│ Sidebar (240px)  │ Main Pane (terminals)              │ Observatory │
+├──────────────────┤                                    │ (320px)     │
+│ Spaces           │  ┌──────────────────────────────┐  │ Changes     │
+│   • entangle     │  │ Terminal 1  │ Terminal 2    │  │ Files       │
+│   • git-bridge   │  │ (agent:     │ (agent:       │  │ Worktree    │
+│   • entangle-core│  │  NOETHER)   │  LOVELACE)    │  │             │
+├──────────────────┤  └──────────────────────────────┘  ├─────────────┤
+│ Fleet (qubits)   │  Pane headers show agent, path,   │ Stack tabs  │
+│   NOETHER ●72%   │  git status, coherence           │ at bottom   │
+│   LOVELACE ○41%  │                                    │             │
+│   BOHR   ●34%    │                                    │             │
+│   PAULI  ○47%    │                                    │             │
+├──────────────────┤                                    │             │
+│ Core             │                                    │             │
+│   daemon ●online │                                    │             │
+│   machine: local │                                    │             │
+└──────────────────┴────────────────────────────────────┴─────────────┘
+                              Status Bar: ●core online · main ↑0 ↓0 · 0 staged · 0 interference · 4 qubits · phase-locked · 14:32Z
 ```
-
-## Catalog Section
-
-The **Catalog** sidebar section provides one-click access to the awesome-herdr catalog:
-- **Open Machine-Readable Catalog (592 entries)** → Popup with searchable list
-- **Search Catalog Online** → https://yigitkonur.github.io/awesome-herdr/
-- **Open Local catalog/index.json** → Local JSON file
-
-## OpenClaw Bridge (Optional)
-
-For AI agent orchestration via MCP:
-- Bridge: `http://127.0.0.1:8765/mcp`
-- Tools: `call_openclaw`, `delegate_to_servant`
-- See [docs/opencaw-bridge.md](docs/opencaw-bridge.md)
 
 ## Configuration
 
-Customize via Settings (gear icon in sidebar footer):
+Customize via Settings (gear icon in Core rail):
 | Option | Default | Choices |
 |--------|---------|---------|
 | Pane gaps | 8 | Off / 4 / 8 / 12 |
 | Sidebar button | Fold to rail | Fold to rail / Hide |
-| Space marks | Letter | Color / Letter |
+| Space marks | Color | Color / Letter |
 | Helpers | Folded | Show / Folded |
+
+## Keyboard Shortcuts (Herdr defaults)
+
+| Key | Action |
+|-----|--------|
+| `⌘K` / `Ctrl+K` | Command palette (if mod installed) |
+| `g` + `l/s/f/m/c` | Quick tab switch (Lattice/Superposition/Forge/Fleet/Core) |
+| `Escape` | Close drawer/overlay |
+| `z` | Toggle zen mode (hides Observatory) |
+
+## Design Inspiration
+
+This layout mirrors the **Entangle** web platform's workspace:
+- **Spaces rail** ← Spaces sidebar (projects/repos)
+- **Fleet rail** ← Qubits/Fleet sidebar (agents with status, progress)
+- **Core rail** ← Core daemon status, machine, walkthrough links
+- **Observatory** ← Right panel (Changes/Files/Worktree stack)
+- **Tabs** ← Lattice, Superposition, Forge, Fleet, Core
+- **Status bar** ← Coherence, entropy, fidelity metrics
 
 ## Security
 
 - **No API keys, tokens, or secrets in this repo**
 - All credentials via environment variables (see `.env.example`)
 - `.gitignore` excludes `.env`, `*.key`, `*.pem`, `secrets/`
-- Bridge uses localhost only (127.0.0.1)
-
-## Development
-
-```bash
-# Validate layout
-python3 -m json.tool layouts/everyday.json
-
-# Run install script locally
-./scripts/install.sh
-
-# Check for secrets
-git secrets --scan  # or use the CI patterns
-```
-
-## Gallery Submission
-
-This layout follows Herdr gallery requirements:
-- ✅ Public repo with `herdr-layout` topic
-- ✅ `RECIPE.md` with install instructions
-- ✅ `preview.png` (1280x720)
-- ✅ Layout + companion mods in repo
-- ✅ Install script that never overwrites existing files
-- ✅ No secrets or sensitive data
 
 ## License
 
@@ -114,5 +102,5 @@ MIT - See [LICENSE](LICENSE)
 ## Credits
 
 - Built on [Herdr](https://herdr.dev/) by the Herdr team
-- Catalog from [awesome-herdr](https://github.com/yigitkonur/awesome-herdr) by yigitkonur
-- OpenClaw integration via [OpenClaw](https://openclaw.ai/)
+- Inspired by [Entangle](https://github.com/entangle-platform) quantum workbench concept
+- Lineage: OpenCode (Rune) · Mergeon · Herdr
